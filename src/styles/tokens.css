@@ -29,6 +29,9 @@
   --brand: #176a52;
   --brand-strong: #10513f;
   --brand-soft: #e8f3ec;
+  --primary: #176a52;
+  --primary-hover: #10513f;
+  --primary-soft: #e8f3ec;
   --paid: #20694c;
   --paid-bg: #e5f4e9;
   --partial: #925716;
@@ -43,6 +46,7 @@
   --danger-bg: #fff0ed;
   --shadow-card: 0 2px 8px rgb(25 49 37 / 5%);
   --shadow-modal: 0 22px 65px rgb(17 33 25 / 22%);
+  --focus-ring: rgb(23 106 82 / 18%);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;

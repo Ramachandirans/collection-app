@@ -7,7 +7,15 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   resize?: 'none' | 'vertical' | 'both'
 }
 
-function Textarea({ label, helperText, error, resize = 'vertical', className = '', id, ...props }: Readonly<TextareaProps>) {
+function Textarea({
+  label,
+  helperText,
+  error,
+  resize = 'vertical',
+  className = '',
+  id,
+  ...props
+}: Readonly<TextareaProps>) {
   const generatedId = useId()
   const textareaId = id ?? props.name ?? generatedId
   const hintId = textareaId ? `${textareaId}-hint` : undefined
@@ -15,7 +23,11 @@ function Textarea({ label, helperText, error, resize = 'vertical', className = '
 
   return (
     <div className={`field ${className}`}>
-      {label && <label className="field-label" htmlFor={textareaId}>{label}</label>}
+      {label && (
+        <label className="field-label" htmlFor={textareaId}>
+          {label}
+        </label>
+      )}
       <textarea
         id={textareaId}
         className={`field-control textarea-control resize-${resize} ${error ? 'has-error' : ''}`}
@@ -23,7 +35,11 @@ function Textarea({ label, helperText, error, resize = 'vertical', className = '
         aria-describedby={message ? hintId : undefined}
         {...props}
       />
-      {message && <span id={hintId} className={error ? 'field-message field-error' : 'field-message'}>{message}</span>}
+      {message && (
+        <span id={hintId} className={error ? 'field-message field-error' : 'field-message'}>
+          {message}
+        </span>
+      )}
     </div>
   )
 }

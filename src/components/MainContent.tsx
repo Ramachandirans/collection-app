@@ -1,38 +1,52 @@
 import { useEffect, useState } from 'react'
 import AdminView from '../features/admin/AdminView'
 import AgentView from '../features/agent/AgentView'
-import { AgentProfilePage, CustomerProfilePage } from '../features/profiles/ProfilePages'
-import type { Agent, AgentCollectionMetrics, CollectionRecord, CustomerLedgerEntry, LoanLedgerEntry, PaymentCadence, Role, Route } from '../types/collection'
+import { CustomerProfilePage } from '../features/profiles/ProfilePages'
+import type {
+  Agent,
+  AgentCollectionMetrics,
+  CollectionRecord,
+  CustomerLedgerEntry,
+  LoanLedgerEntry,
+  PaymentCadence,
+  Role,
+  Route,
+} from '../types/collection'
 import WorkspaceNavigation from './WorkspaceNavigation'
 
 type AdminSection = 'overview' | 'customers' | 'agents' | 'routes' | 'ledger'
-type AgentSection = 'today' | 'customers' | 'history' | 'profile'
+type AgentSection = 'today' | 'customers' | 'routes'
 
 const adminSectionIds: AdminSection[] = ['overview', 'customers', 'agents', 'routes', 'ledger']
-const agentSectionIds: AgentSection[] = ['today', 'customers', 'history', 'profile']
+const agentSectionIds: AgentSection[] = ['today', 'customers', 'routes']
 
 function sectionFromHash<T extends string>(scope: string, sections: readonly T[], fallback: T): T {
   const [hashScope, hashSection] = window.location.hash.slice(1).split('/')
-  return hashScope === scope && sections.includes(hashSection as T) ? hashSection as T : fallback
+  return hashScope === scope && sections.includes(hashSection as T) ? (hashSection as T) : fallback
 }
 
 const adminSections = [
   { label: 'WORKSPACE', items: [{ id: 'overview', label: 'Overview' }] },
-  { label: 'MANAGEMENT', items: [
-    { id: 'customers', label: 'Customers & loans' },
-    { id: 'agents', label: 'Agents & performance' },
-    { id: 'routes', label: 'Routes' },
-    { id: 'ledger', label: 'Collection ledger' },
-  ] },
+  {
+    label: 'MANAGEMENT',
+    items: [
+      { id: 'customers', label: 'Customers & loans' },
+      { id: 'agents', label: 'Agents & performance' },
+      { id: 'routes', label: 'Routes' },
+      { id: 'ledger', label: 'Collection ledger' },
+    ],
+  },
 ]
 
 const agentSections = [
-  { label: 'FIELD WORK', items: [
-    { id: 'today', label: "Today's collection" },
-    { id: 'customers', label: 'My customers' },
-    { id: 'history', label: 'Collection history' },
-  ] },
-  { label: 'ACCOUNT', items: [{ id: 'profile', label: 'My profile' }] },
+  {
+    label: 'WORKSPACE',
+    items: [
+      { id: 'today', label: 'Today' },
+      { id: 'customers', label: 'Customers & loans' },
+      { id: 'routes', label: 'Routes' },
+    ],
+  },
 ]
 
 interface MainContentProps {
@@ -64,6 +78,7 @@ interface MainContentProps {
   onAddAgent: () => void
   onAddCustomer: () => void
   onAddRoute: () => void
+  onEditRoute: (route: Route) => void
 }
 
 function MainContent({
@@ -95,9 +110,14 @@ function MainContent({
   onAddAgent,
   onAddCustomer,
   onAddRoute,
+  onEditRoute,
 }: Readonly<MainContentProps>) {
-  const [adminSection, setAdminSection] = useState<AdminSection>(() => sectionFromHash('admin', adminSectionIds, 'overview'))
-  const [agentSection, setAgentSection] = useState<AgentSection>(() => sectionFromHash('agent', agentSectionIds, 'today'))
+  const [adminSection, setAdminSection] = useState<AdminSection>(() =>
+    sectionFromHash('admin', adminSectionIds, 'overview'),
+  )
+  const [agentSection, setAgentSection] = useState<AgentSection>(() =>
+    sectionFromHash('agent', agentSectionIds, 'today'),
+  )
   const [agentReturnSection, setAgentReturnSection] = useState<Exclude<AgentSection, 'profile'>>('today')
   const [profileReturnSection, setProfileReturnSection] = useState<Exclude<AgentSection, 'profile'>>('today')
   const inProfile = Boolean(profileAgent || profileCustomer)
@@ -125,43 +145,28 @@ function MainContent({
   }, [adminSection, agentSection, role])
 
   function openAgentProfile(target: Agent) {
-    if (role === 'agent') {
-      if (agentSection !== 'profile') setAgentReturnSection(agentSection)
-      setAgentSection('profile')
-    }
     onAgentProfile(target)
   }
 
   function openCustomerProfile(customer: CustomerLedgerEntry) {
-    if (role === 'agent') {
-      setProfileReturnSection(agentSection === 'profile' ? agentReturnSection : agentSection)
-    }
     onCustomerProfile(customer)
   }
 
   function selectAgentSection(section: string) {
-    const nextSection = section as AgentSection
-    if (nextSection === 'profile' && agent) {
-      openAgentProfile(agent)
-      return
-    }
-    setAgentSection(nextSection)
+    setAgentSection(section as AgentSection)
     if (inProfile) onBack()
   }
 
   function backToWorkspace() {
-    if (role === 'agent') {
-      setAgentSection(profileCustomer ? profileReturnSection : agentReturnSection)
-    }
     onBack()
   }
 
-  const profileRoutes = role === 'agent'
-    ? agentRoutes
-    : routes.filter((route) => soloMode || profileAgent?.routeIds.includes(route.id))
-  const profileCustomers = role === 'agent'
-    ? agentCustomers
-    : customers.filter((customer) => soloMode || profileAgent?.routeIds.includes(customer.routeId))
+  const profileRoutes =
+    role === 'agent' ? agentRoutes : routes.filter((route) => soloMode || profileAgent?.routeIds.includes(route.id))
+  const profileCustomers =
+    role === 'agent'
+      ? agentCustomers
+      : customers.filter((customer) => soloMode || profileAgent?.routeIds.includes(customer.routeId))
 
   return (
     <main className="app-main">
@@ -171,9 +176,14 @@ function MainContent({
           activeItem={role === 'admin' ? adminSection : agentSection}
           scope={role}
           mobileOpen={mobileNavigationOpen}
-          onSelect={role === 'admin'
-            ? (section) => { setAdminSection(section as AdminSection); if (inProfile) onBack() }
-            : selectAgentSection}
+          onSelect={
+            role === 'admin'
+              ? (section) => {
+                  setAdminSection(section as AdminSection)
+                  if (inProfile) onBack()
+                }
+              : selectAgentSection
+          }
           onClose={onMobileNavigationClose}
           label={role === 'admin' ? 'Admin sections' : 'Agent sections'}
         />
@@ -241,7 +251,12 @@ function MainContent({
               onCustomerProfile={openCustomerProfile}
             />
           )}
-          {!inProfile && <footer className="page-footer"><span>RouteLedger</span><span>Local workspace · Sample data</span></footer>}
+          {!inProfile && (
+            <footer className="page-footer">
+              <span>RouteLedger</span>
+              <span>Local workspace · Sample data</span>
+            </footer>
+          )}
         </div>
       </div>
     </main>

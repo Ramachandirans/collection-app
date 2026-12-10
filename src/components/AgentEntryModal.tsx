@@ -32,26 +32,108 @@ function AgentEntryModal({ routes, defaultRouteId, onClose, onSave }: Readonly<A
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    onSave({ name: name.trim(), phone: phone.trim(), address: address.trim(), routeIds: routeId ? [routeId] : [], joiningDate, active, notes: notes.trim() })
+    onSave({
+      name: name.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      routeIds: routeId ? [routeId] : [],
+      joiningDate,
+      active,
+      notes: notes.trim(),
+    })
   }
 
   return (
-    <dialog ref={dialogRef} className="entry-dialog" onCancel={(event) => { event.preventDefault(); onClose() }}>
-      <button type="button" className="dialog-backdrop-button" tabIndex={-1} aria-label="Close new agent form" onClick={onClose} />
+    <dialog
+      ref={dialogRef}
+      className="entry-dialog"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+    >
+      <button
+        type="button"
+        className="dialog-backdrop-button"
+        tabIndex={-1}
+        aria-label="Close new agent form"
+        onClick={onClose}
+      />
       <section className="entry-sheet" aria-labelledby="new-agent-title">
         <div className="sheet-heading">
-          <div><p className="eyebrow">TEAM DIRECTORY</p><h2 id="new-agent-title">Add an agent</h2></div>
-          <Button variant="outline" size="sm" className="icon-button" onClick={onClose} aria-label="Close new agent form">×</Button>
+          <div>
+            <p className="eyebrow">TEAM DIRECTORY</p>
+            <h2 id="new-agent-title">Add an agent</h2>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="icon-button"
+            onClick={onClose}
+            aria-label="Close new agent form"
+          >
+            ×
+          </Button>
         </div>
         <form className="entry-form" onSubmit={submit}>
-          <Input label="Full name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required />
-          <Input label="Phone number" type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} required />
-          <Textarea label="Agent address" rows={2} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street, area, landmark" required />
-          <Select label="Assigned route" value={routeId} onChange={(event) => setRouteId(event.target.value)} options={routes.map((route) => ({ value: route.id, label: route.name }))} required />
-          <Input label="Joining date" type="date" value={joiningDate} onChange={(event) => setJoiningDate(event.target.value)} required />
-          <Checkbox label="Active agent" description="Available in collection assignment lists" checked={active} onChange={(event) => setActive(event.target.checked)} />
-          <Textarea label="Notes (optional)" rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Route details or team notes" />
-          <div className="entry-actions"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" size="lg">Add agent</Button></div>
+          <Input
+            label="Full name"
+            autoComplete="name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+          />
+          <Input
+            label="Phone number"
+            type="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            required
+          />
+          <Textarea
+            label="Agent address"
+            rows={2}
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            placeholder="Street, area, landmark"
+            required
+          />
+          <Select
+            label="Assigned route"
+            value={routeId}
+            onChange={(event) => setRouteId(event.target.value)}
+            options={routes.map((route) => ({ value: route.id, label: route.name }))}
+            required
+          />
+          <Input
+            label="Joining date"
+            type="date"
+            value={joiningDate}
+            onChange={(event) => setJoiningDate(event.target.value)}
+            required
+          />
+          <Checkbox
+            label="Active agent"
+            description="Available in collection assignment lists"
+            checked={active}
+            onChange={(event) => setActive(event.target.checked)}
+          />
+          <Textarea
+            label="Notes (optional)"
+            rows={3}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            placeholder="Route details or team notes"
+          />
+          <div className="entry-actions">
+            <Button variant="ghost" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" size="lg">
+              Add agent
+            </Button>
+          </div>
         </form>
       </section>
     </dialog>

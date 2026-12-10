@@ -110,7 +110,10 @@ function Select({
       closeMenu(true)
       return
     }
-    if (!isOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ')) {
+    if (
+      !isOpen &&
+      (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ')
+    ) {
       event.preventDefault()
       openMenu(event.key === 'ArrowUp' ? 'previous' : 'next')
     }
@@ -150,7 +153,11 @@ function Select({
         if (!(event.relatedTarget instanceof Node) || !rootRef.current?.contains(event.relatedTarget)) setIsOpen(false)
       }}
     >
-      {label && <label className="field-label" htmlFor={selectId}>{label}</label>}
+      {label && (
+        <label className="field-label" htmlFor={selectId}>
+          {label}
+        </label>
+      )}
       <div className={`select-custom ${isOpen ? 'is-open' : ''}`}>
         <button
           id={selectId}
@@ -166,7 +173,7 @@ function Select({
           aria-required={required || undefined}
           aria-describedby={message ? hintId : undefined}
           disabled={disabled}
-          onClick={() => isOpen ? closeMenu(false) : openMenu()}
+          onClick={() => (isOpen ? closeMenu(false) : openMenu())}
           onKeyDown={handleTriggerKeyDown}
         >
           <span className={/^-?\d+(\.\d+)?$/.test(currentValue) ? 'numeric' : ''}>
@@ -175,11 +182,7 @@ function Select({
           <span className="select-chevron" aria-hidden="true" />
         </button>
         <input type="hidden" name={name} value={currentValue} />
-        <div
-          id={listboxId}
-          className="select-popover"
-          aria-hidden={!isOpen}
-        >
+        <div id={listboxId} className="select-popover" aria-hidden={!isOpen}>
           {isSearchable && (
             <div className="select-search-wrap">
               <input
@@ -192,34 +195,49 @@ function Select({
                 aria-label={`Search ${label ?? ariaLabel ?? 'options'}`}
                 tabIndex={isOpen ? 0 : -1}
                 onKeyDown={handleMenuKeyDown}
-                onChange={(event) => { setSearch(event.target.value); setActiveIndex(0) }}
+                onChange={(event) => {
+                  setSearch(event.target.value)
+                  setActiveIndex(0)
+                }}
               />
             </div>
           )}
           <ul className="select-option-list" role="menu" aria-label={label ?? ariaLabel ?? 'Options'}>
-            {visibleOptions.length ? visibleOptions.map((option, index) => (
-              <li key={option.value}>
-                <button
-                  ref={(element) => { optionRefs.current[index] = element }}
-                  id={`${selectId}-option-${index}`}
-                  className={`select-option ${option.value === currentValue ? 'is-selected' : ''} ${index === safeActiveIndex ? 'is-active' : ''}`}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={option.value === currentValue}
-                  tabIndex={isOpen ? 0 : -1}
-                  onKeyDown={handleMenuKeyDown}
-                  onFocus={() => setActiveIndex(index)}
-                  onClick={() => selectOption(option)}
-                >
-                  <span>{option.label}</span>
-                  <span className="select-option-check" aria-hidden="true">✓</span>
-                </button>
-              </li>
-            )) : <li className="select-empty">No matching options</li>}
+            {visibleOptions.length ? (
+              visibleOptions.map((option, index) => (
+                <li key={option.value}>
+                  <button
+                    ref={(element) => {
+                      optionRefs.current[index] = element
+                    }}
+                    id={`${selectId}-option-${index}`}
+                    className={`select-option ${option.value === currentValue ? 'is-selected' : ''} ${index === safeActiveIndex ? 'is-active' : ''}`}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={option.value === currentValue}
+                    tabIndex={isOpen ? 0 : -1}
+                    onKeyDown={handleMenuKeyDown}
+                    onFocus={() => setActiveIndex(index)}
+                    onClick={() => selectOption(option)}
+                  >
+                    <span>{option.label}</span>
+                    <span className="select-option-check" aria-hidden="true">
+                      ✓
+                    </span>
+                  </button>
+                </li>
+              ))
+            ) : (
+              <li className="select-empty">No matching options</li>
+            )}
           </ul>
         </div>
       </div>
-      {message && <span id={hintId} className={error ? 'field-message field-error' : 'field-message'}>{message}</span>}
+      {message && (
+        <span id={hintId} className={error ? 'field-message field-error' : 'field-message'}>
+          {message}
+        </span>
+      )}
     </div>
   )
 }

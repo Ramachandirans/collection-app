@@ -7,7 +7,15 @@ interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'typ
   indeterminate?: boolean
 }
 
-function Checkbox({ label, description, error, indeterminate = false, className = '', id, ...props }: Readonly<CheckboxProps>) {
+function Checkbox({
+  label,
+  description,
+  error,
+  indeterminate = false,
+  className = '',
+  id,
+  ...props
+}: Readonly<CheckboxProps>) {
   const inputRef = useRef<HTMLInputElement>(null)
   const inputId = id ?? props.name
 

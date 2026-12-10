@@ -1,4 +1,13 @@
-import type { Agent, AgentCollectionMetrics, CollectionRecord, Customer, CustomerLedgerEntry, LoanLedgerEntry, LoanPlan, ReliabilityTier } from '../types/collection'
+import type {
+  Agent,
+  AgentCollectionMetrics,
+  CollectionRecord,
+  Customer,
+  CustomerLedgerEntry,
+  LoanLedgerEntry,
+  LoanPlan,
+  ReliabilityTier,
+} from '../types/collection'
 import { getCollectionStatus } from '../types/collection'
 
 function dateKey(date: Date) {
@@ -12,9 +21,15 @@ function getReliability(balance: number, totalDue: number, dueDate: string, paym
   const punctuality = payments.length === 0 ? 0 : timelyCount / payments.length
   const activityPoints = Math.min(20, payments.length * 5)
   const overduePenalty = balance > 0 && dateKey(today) > dueDate ? 15 : 0
-  const score = Math.max(0, Math.min(100, Math.round(
-    paymentCoverage * 30 + (balance === 0 ? 25 : 0) + activityPoints + punctuality * 25 + 20 - overduePenalty,
-  )))
+  const score = Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(
+        paymentCoverage * 30 + (balance === 0 ? 25 : 0) + activityPoints + punctuality * 25 + 20 - overduePenalty,
+      ),
+    ),
+  )
   let tier: ReliabilityTier = 'Needs Attention'
   if (score >= 85) tier = 'Top'
   else if (score >= 70) tier = 'Reliable'
@@ -35,7 +50,12 @@ export function deriveLoanLedger(loans: LoanPlan[], records: CollectionRecord[])
   })
 }
 
-export function deriveCustomerLedger(customers: Customer[], loans: LoanLedgerEntry[], records: CollectionRecord[], today = new Date()): CustomerLedgerEntry[] {
+export function deriveCustomerLedger(
+  customers: Customer[],
+  loans: LoanLedgerEntry[],
+  records: CollectionRecord[],
+  today = new Date(),
+): CustomerLedgerEntry[] {
   return customers.map((customer) => {
     const customerLoans = loans.filter((loan) => loan.customerId === customer.id)
     const activePayments = records.filter((record) => record.customerId === customer.id && record.state === 'active')
@@ -46,10 +66,11 @@ export function deriveCustomerLedger(customers: Customer[], loans: LoanLedgerEnt
       if (!latest || record.collectedAt > latest.collectedAt) return record
       return latest
     }, null)
-    const nextDueDate = customerLoans
-      .filter((loan) => loan.status === 'Active' && loan.balance > 0)
-      .map((loan) => loan.dueDate)
-      .sort((left, right) => left.localeCompare(right))[0] ?? dateKey(today)
+    const nextDueDate =
+      customerLoans
+        .filter((loan) => loan.status === 'Active' && loan.balance > 0)
+        .map((loan) => loan.dueDate)
+        .sort((left, right) => left.localeCompare(right))[0] ?? dateKey(today)
     const reliability = getReliability(balance, totalPrincipal, nextDueDate, activePayments, today)
     return {
       ...customer,
@@ -69,9 +90,7 @@ export function deriveCustomerLedger(customers: Customer[], loans: LoanLedgerEnt
 export function getAgentCollectionMetrics(agentId: string, records: CollectionRecord[]): AgentCollectionMetrics {
   const activeRecords = records.filter((record) => record.agentId === agentId && record.state === 'active')
   const total = activeRecords.reduce((sum, record) => sum + record.amount, 0)
-  const overall = records
-    .filter((record) => record.state === 'active')
-    .reduce((sum, record) => sum + record.amount, 0)
+  const overall = records.filter((record) => record.state === 'active').reduce((sum, record) => sum + record.amount, 0)
   return {
     total,
     cash: activeRecords.filter((record) => record.mode === 'Cash').reduce((sum, record) => sum + record.amount, 0),

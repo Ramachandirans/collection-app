@@ -30,7 +30,11 @@ function Input({
 
   return (
     <div className={`field ${className}`}>
-      {label && <label className="field-label" htmlFor={inputId}>{label}</label>}
+      {label && (
+        <label className="field-label" htmlFor={inputId}>
+          {label}
+        </label>
+      )}
       <span className={`input-shell ${error ? 'has-error' : ''}`}>
         {prefix && <span className="input-affix">{prefix}</span>}
         <input
@@ -48,7 +52,11 @@ function Input({
           </button>
         )}
       </span>
-      {message && <span id={hintId} className={error ? 'field-message field-error' : 'field-message'}>{message}</span>}
+      {message && (
+        <span id={hintId} className={error ? 'field-message field-error' : 'field-message'}>
+          {message}
+        </span>
+      )}
     </div>
   )
 }

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { X } from 'lucide-react'
 import Button from './common/Button'
 import Input from './common/Input'
 import Select from './common/Select'
 import Textarea from './common/Textarea'
 import type { CustomerLedgerEntry, LoanLedgerEntry, PaymentMode } from '../types/collection'
+import { createCollectionSchema } from '../schemas/collectionSchema'
 
 interface PaymentModalProps {
   customer: CustomerLedgerEntry
@@ -19,8 +21,7 @@ function PaymentModal({ customer, loan, routeName, onClose, onSave, formatAmount
   const [amount, setAmount] = useState('')
   const [mode, setMode] = useState<PaymentMode>('Cash')
   const [note, setNote] = useState('')
-  const numericAmount = Number(amount)
-  const amountIsValid = Number.isFinite(numericAmount) && numericAmount > 0 && numericAmount <= loan.balance
+  const [errors, setErrors] = useState<{ amount?: string; mode?: string; note?: string }>({})
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -31,13 +32,32 @@ function PaymentModal({ customer, loan, routeName, onClose, onSave, formatAmount
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!amountIsValid) return
-    onSave({ amount: numericAmount, mode, note: note.trim() })
+    const result = createCollectionSchema(loan.balance).safeParse({ amount, mode, note })
+    if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors
+      setErrors({ amount: fieldErrors.amount?.[0], mode: fieldErrors.mode?.[0], note: fieldErrors.note?.[0] })
+      return
+    }
+    setErrors({})
+    onSave({ amount: result.data.amount, mode: result.data.mode, note: result.data.note ?? '' })
   }
 
   return (
-    <dialog ref={dialogRef} className="payment-dialog" onCancel={(event) => { event.preventDefault(); onClose() }}>
-      <button type="button" className="dialog-backdrop-button" tabIndex={-1} aria-label="Close payment form" onClick={onClose} />
+    <dialog
+      ref={dialogRef}
+      className="payment-dialog"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+    >
+      <button
+        type="button"
+        className="dialog-backdrop-button"
+        tabIndex={-1}
+        aria-label="Close payment form"
+        onClick={onClose}
+      />
       <section className="payment-sheet" aria-labelledby="payment-title">
         <div className="sheet-handle" aria-hidden="true" />
         <div className="sheet-heading">
@@ -45,20 +65,33 @@ function PaymentModal({ customer, loan, routeName, onClose, onSave, formatAmount
             <p className="eyebrow">RECORD COLLECTION</p>
             <h2 id="payment-title">Save payment</h2>
           </div>
-          <Button type="button" variant="outline" size="sm" className="icon-button" onClick={onClose} aria-label="Close payment form">
-            <span aria-hidden="true">×</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="icon-button"
+            onClick={onClose}
+            aria-label="Close payment form"
+          >
+            <X aria-hidden="true" />
           </Button>
         </div>
         <div className="payment-customer">
           <span className="customer-avatar" aria-hidden="true">
-            {customer.name.split(' ').map((part) => part[0]).join('').slice(0, 2)}
+            {customer.name
+              .split(' ')
+              .map((part) => part[0])
+              .join('')
+              .slice(0, 2)}
           </span>
           <span>
             <strong>{customer.name}</strong>
-            <small>{routeName} · Balance {formatAmount(customer.balance)}</small>
+            <small>
+              {routeName} · Balance {formatAmount(customer.balance)}
+            </small>
           </span>
         </div>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="amount-field-row">
             <Input
               id="payment-amount"
@@ -71,19 +104,25 @@ function PaymentModal({ customer, loan, routeName, onClose, onSave, formatAmount
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
               prefix="₹"
-              error={amount && !amountIsValid ? `Enter an amount above ₹0 and no greater than ${formatAmount(loan.balance)}.` : undefined}
-              helperText={loan.cadence === 'Daily' && loan.installmentLimit
-                ? `Daily installment guidance: up to ${formatAmount(loan.installmentLimit)}. Enter the amount received manually.`
-                : 'Enter the amount received manually; it cannot exceed the remaining loan balance.'}
+              helperText={
+                loan.cadence === 'Daily' && loan.installmentLimit
+                  ? `Daily installment guidance: up to ${formatAmount(loan.installmentLimit)}. Enter the amount received manually.`
+                  : 'Enter the amount received manually; it cannot exceed the remaining loan balance.'
+              }
               required
               autoFocus
+              error={errors.amount}
             />
           </div>
           <Select
             label="Payment mode"
             value={mode}
             onChange={(event) => setMode(event.target.value as PaymentMode)}
-            options={[{ value: 'Cash', label: 'Cash' }, { value: 'UPI', label: 'UPI' }]}
+            options={[
+              { value: 'Cash', label: 'Cash' },
+              { value: 'UPI', label: 'UPI' },
+            ]}
+            error={errors.mode}
           />
           <Textarea
             id="payment-note"
@@ -94,8 +133,9 @@ function PaymentModal({ customer, loan, routeName, onClose, onSave, formatAmount
             helperText="Visible in the previous records ledger."
             value={note}
             onChange={(event) => setNote(event.target.value)}
+            error={errors.note}
           />
-          <Button className="button-save" type="submit" size="lg" fullWidth disabled={!amountIsValid}>
+          <Button className="button-save" type="submit" size="lg" fullWidth>
             Save Payment <span aria-hidden="true">→</span>
           </Button>
         </form>

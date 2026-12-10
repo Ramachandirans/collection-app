@@ -16,9 +16,15 @@ function Pagination({ totalItems, page, onPageChange, label }: Readonly<Paginati
 
   return (
     <nav className="pagination" aria-label={`${label} pages`}>
-      <span className="pagination-summary">{totalItems === 0 ? 'No items' : `${(page - 1) * ITEMS_PER_PAGE + 1}–${Math.min(page * ITEMS_PER_PAGE, totalItems)} of ${totalItems}`}</span>
+      <span className="pagination-summary">
+        {totalItems === 0
+          ? 'No items'
+          : `${(page - 1) * ITEMS_PER_PAGE + 1}–${Math.min(page * ITEMS_PER_PAGE, totalItems)} of ${totalItems}`}
+      </span>
       <div className="pagination-controls">
-        <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>Previous</Button>
+        <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+          Previous
+        </Button>
         {Array.from({ length: end - start + 1 }, (_, index) => start + index).map((pageNumber) => (
           <Button
             key={pageNumber}
@@ -31,7 +37,9 @@ function Pagination({ totalItems, page, onPageChange, label }: Readonly<Paginati
             {pageNumber}
           </Button>
         ))}
-        <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>Next</Button>
+        <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
+          Next
+        </Button>
       </div>
     </nav>
   )

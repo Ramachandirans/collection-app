@@ -11,18 +11,33 @@ interface CustomerCollectionCardProps {
   formatAmount: (amount: number) => string
 }
 
-function CustomerCollectionCard({ customer, routeName, agentName, onProfile, onCollect, formatAmount }: Readonly<CustomerCollectionCardProps>) {
+function CustomerCollectionCard({
+  customer,
+  routeName,
+  agentName,
+  onProfile,
+  onCollect,
+  formatAmount,
+}: Readonly<CustomerCollectionCardProps>) {
   return (
     <article className="customer-card">
       <div className="customer-primary">
         <div className="customer-avatar" aria-hidden="true">
-          {customer.name.split(' ').map((part) => part[0]).join('').slice(0, 2)}
+          {customer.name
+            .split(' ')
+            .map((part) => part[0])
+            .join('')
+            .slice(0, 2)}
         </div>
         <div className="customer-identity">
           <div className="customer-name-line">
             {onProfile ? (
-              <Button variant="ghost" size="sm" className="customer-name-button" onClick={() => onProfile(customer)}>{customer.name}</Button>
-            ) : <h3>{customer.name}</h3>}
+              <Button variant="ghost" size="sm" className="customer-name-button" onClick={() => onProfile(customer)}>
+                {customer.name}
+              </Button>
+            ) : (
+              <h3>{customer.name}</h3>
+            )}
             <StatusBadge status={customer.status} />
           </div>
           {customer.shopName && <p className="customer-shop-name">{customer.shopName}</p>}

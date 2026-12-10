@@ -4,7 +4,14 @@ import Checkbox from './common/Checkbox'
 import Input from './common/Input'
 import Select from './common/Select'
 import StatusBadge from './StatusBadge'
-import type { Agent, CollectionRecord, CustomerLedgerEntry, DatePreset, RecordSort, RecordStatusFilter } from '../types/collection'
+import type {
+  Agent,
+  CollectionRecord,
+  CustomerLedgerEntry,
+  DatePreset,
+  RecordSort,
+  RecordStatusFilter,
+} from '../types/collection'
 import { formatCurrency } from '../utils/format'
 
 interface CollectionHistoryProps {
@@ -54,12 +61,13 @@ function CollectionHistory({ records, customers, agents, admin = false, onRevers
       const recordDate = record.collectedAt.slice(0, 10)
       const matchesDate = (!fromDate || recordDate >= fromDate) && (!toDate || recordDate <= toDate)
       const matchesState = includeReversed || record.state !== 'reversed'
-      const matchesStatus = status === 'All'
-        || (status === 'Active' && record.state === 'active')
-        || (status === 'Reversed' && record.state === 'reversed')
-        || (status === 'Paid' && customer?.status === 'Paid')
-        || (status === 'Partial' && customer?.status === 'Partial')
-        || (status === 'Pending' && customer?.status === 'Pending')
+      const matchesStatus =
+        status === 'All' ||
+        (status === 'Active' && record.state === 'active') ||
+        (status === 'Reversed' && record.state === 'reversed') ||
+        (status === 'Paid' && customer?.status === 'Paid') ||
+        (status === 'Partial' && customer?.status === 'Partial') ||
+        (status === 'Pending' && customer?.status === 'Pending')
       return matchesDate && matchesState && matchesStatus
     })
 
@@ -74,7 +82,9 @@ function CollectionHistory({ records, customers, agents, admin = false, onRevers
       if (sort === 'amount-low') return left.amount - right.amount
       if (sort === 'customer') return leftCustomer.localeCompare(rightCustomer)
       if (sort === 'agent') return leftAgent.localeCompare(rightAgent)
-      return (customerById.get(left.customerId)?.status ?? '').localeCompare(customerById.get(right.customerId)?.status ?? '')
+      return (customerById.get(left.customerId)?.status ?? '').localeCompare(
+        customerById.get(right.customerId)?.status ?? '',
+      )
     })
   }, [records, customerById, agentById, fromDate, toDate, status, sort, includeReversed])
 
@@ -91,7 +101,12 @@ function CollectionHistory({ records, customers, agents, admin = false, onRevers
     { value: 'amount-high', label: 'Amount: high to low' },
     { value: 'amount-low', label: 'Amount: low to high' },
     { value: 'customer', label: 'Customer name' },
-    ...(admin ? [{ value: 'agent', label: 'Agent name' }, { value: 'status', label: 'Customer status' }] : []),
+    ...(admin
+      ? [
+          { value: 'agent', label: 'Agent name' },
+          { value: 'status', label: 'Customer status' },
+        ]
+      : []),
   ]
 
   return (
@@ -99,7 +114,9 @@ function CollectionHistory({ records, customers, agents, admin = false, onRevers
       <div className="section-heading">
         <div>
           <p className="eyebrow">COLLECTION ACTIVITY</p>
-          <h2 id={admin ? 'admin-history-title' : 'agent-history-title'}>Previous records <span className="heading-count">{visibleRecords.length}</span></h2>
+          <h2 id={admin ? 'admin-history-title' : 'agent-history-title'}>
+            Previous records <span className="heading-count">{visibleRecords.length}</span>
+          </h2>
         </div>
         <Select
           className="history-sort"
@@ -112,7 +129,13 @@ function CollectionHistory({ records, customers, agents, admin = false, onRevers
       <div className="history-filters">
         <fieldset className="date-presets">
           <legend className="visually-hidden">Quick date range</legend>
-          {([['today', 'Today'], ['week', 'Last 7 days'], ['all', 'All dates']] as const).map(([value, label]) => (
+          {(
+            [
+              ['today', 'Today'],
+              ['week', 'Last 7 days'],
+              ['all', 'All dates'],
+            ] as const
+          ).map(([value, label]) => (
             <Button
               key={value}
               variant={preset === value ? 'secondary' : 'ghost'}
@@ -125,8 +148,24 @@ function CollectionHistory({ records, customers, agents, admin = false, onRevers
           ))}
         </fieldset>
         <div className="date-range-fields">
-          <Input label="From" type="date" value={fromDate} onChange={(event) => { setPreset('all'); setFromDate(event.target.value) }} />
-          <Input label="To" type="date" value={toDate} onChange={(event) => { setPreset('all'); setToDate(event.target.value) }} />
+          <Input
+            label="From"
+            type="date"
+            value={fromDate}
+            onChange={(event) => {
+              setPreset('all')
+              setFromDate(event.target.value)
+            }}
+          />
+          <Input
+            label="To"
+            type="date"
+            value={toDate}
+            onChange={(event) => {
+              setPreset('all')
+              setToDate(event.target.value)
+            }}
+          />
         </div>
         <Select
           label="Record status"
@@ -150,31 +189,44 @@ function CollectionHistory({ records, customers, agents, admin = false, onRevers
           <span className="record-amount-label">AMOUNT</span>
           <span className="record-action-label">ACTION</span>
         </div>
-        {visibleRecords.length > 0 ? visibleRecords.map((record) => {
-          const customer = customerById.get(record.customerId)
-          const agent = agentById.get(record.agentId)
-          const date = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(record.collectedAt))
-          return (
-            <div className={`record-row ${record.state === 'reversed' ? 'is-reversed' : ''}`} key={record.id}>
-              <div className="record-customer">
-                <strong>{customer?.name ?? 'Unknown customer'}</strong>
-                <span>{date}{record.note ? ` · ${record.note}` : ''}</span>
+        {visibleRecords.length > 0 ? (
+          visibleRecords.map((record) => {
+            const customer = customerById.get(record.customerId)
+            const agent = agentById.get(record.agentId)
+            const date = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(
+              new Date(record.collectedAt),
+            )
+            return (
+              <div className={`record-row ${record.state === 'reversed' ? 'is-reversed' : ''}`} key={record.id}>
+                <div className="record-customer">
+                  <strong>{customer?.name ?? 'Unknown customer'}</strong>
+                  <span>
+                    {date}
+                    {record.note ? ` · ${record.note}` : ''}
+                  </span>
+                </div>
+                {admin && <span className="record-agent">{agent?.name ?? 'Unknown agent'}</span>}
+                <span className={`mode-badge mode-${record.mode.toLowerCase()}`}>{record.mode}</span>
+                <div className="record-status">
+                  <StatusBadge
+                    status={record.state === 'reversed' ? 'reversed' : (customer?.status ?? record.statusAtCollection)}
+                  />
+                  {record.state === 'reversed' && <span className="record-state-label">Reversed</span>}
+                </div>
+                <strong className="record-amount numeric">{formatCurrency(record.amount)}</strong>
+                <span className="record-action">
+                  {record.state === 'active' && onReverse ? (
+                    <Button variant="danger" size="sm" onClick={() => onReverse(record.id)}>
+                      Reverse
+                    </Button>
+                  ) : (
+                    <span className="record-state-label">{record.state === 'reversed' ? 'Reversed' : 'Recorded'}</span>
+                  )}
+                </span>
               </div>
-              {admin && <span className="record-agent">{agent?.name ?? 'Unknown agent'}</span>}
-              <span className={`mode-badge mode-${record.mode.toLowerCase()}`}>{record.mode}</span>
-              <div className="record-status">
-                <StatusBadge status={record.state === 'reversed' ? 'reversed' : customer?.status ?? record.statusAtCollection} />
-                {record.state === 'reversed' && <span className="record-state-label">Reversed</span>}
-              </div>
-              <strong className="record-amount numeric">{formatCurrency(record.amount)}</strong>
-              <span className="record-action">
-                {record.state === 'active' && onReverse ? (
-                  <Button variant="danger" size="sm" onClick={() => onReverse(record.id)}>Reverse</Button>
-                ) : <span className="record-state-label">{record.state === 'reversed' ? 'Reversed' : 'Recorded'}</span>}
-              </span>
-            </div>
-          )
-        }) : (
+            )
+          })
+        ) : (
           <div className="empty-state">
             <strong>No records in this range</strong>
             <span>Try a different date or status filter.</span>

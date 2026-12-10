@@ -26,7 +26,13 @@ function Button({
     .join(' ')
 
   return (
-    <button type="button" className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
+    <button
+      type="button"
+      className={classes}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
       {loading && <span className="button-spinner" aria-hidden="true" />}
       {children}
     </button>
